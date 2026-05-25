@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RC5 Sistem Pesan Aman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="toast-root"></div>
+
+<!-- NAVIGASI -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <span class="brand-mark"></span>
+      <span class="brand-name">RC5 Sistem Pesan Aman</span>
+    </div>
+    <div class="nav-meta">
+      <span class="chip">RC5-32/12/16</span>
+      <span class="chip"></span>
+      <div class="status-dot" id="globalStatus" title="Sistem siap"></div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <p class="hero-eyebrow">Algoritma Enkripsi Simetris</p>
+    <h1 class="hero-title">End-to-End<br>Encrypted Messaging</h1>
+    <p class="hero-desc">
+      Simulasi algoritma RC5 yang menampilkan proses enkripsi dan dekripsi 
+      melalui mekanisme ekspansi kunci, operasi bitwise XOR, dan rotasi bit
+    </p>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-val">32</span>
+        <span class="stat-label">Ukuran Word (bit)</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-val">12</span>
+        <span class="stat-label">Putaran (Rounds)</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-val">16</span>
+        <span class="stat-label">Panjang Kunci (byte)</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-val">26</span>
+        <span class="stat-label">Sub-kunci Dihasilkan</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AREA KERJA UTAMA -->
+<main class="container workspace">
+
+  <!-- KIRI: PENGIRIM -->
+  <div class="panel" id="panelSender">
+    <div class="panel-header">
+      <div class="panel-label">
+        <span class="label-num">01</span>
+        <span class="label-text">Pengirim</span>
+      </div>
+      <span class="panel-sub">Tulis &amp; Enkripsi</span>
+    </div>
+
+    <div class="panel-body">
+      <div class="field">
+        <label for="plaintext">Pesan Asli (Plaintext)</label>
+        <textarea id="plaintext" placeholder="Ketik pesan Anda di sini..."></textarea>
+        <div class="field-hint" id="charCount">0 karakter</div>
+      </div>
+
+      <div class="field">
+        <label for="encKey">Kunci Rahasia</label>
+        <div class="input-row">
+          <input type="password" id="encKey" placeholder="Masukkan kunci enkripsi..." autocomplete="off">
+          <button class="icon-btn" onclick="toggleKey('encKey',this)" data-show="Tampil" data-hide="Sembunyikan">Tampil</button>
+        </div>
+      </div>
+
+      <button class="btn-action" id="btnEncrypt" onclick="encryptMessage()">
+        <span class="btn-label">Enkripsi &amp; Kirim</span>
+        <span class="btn-arrow">&#8599;</span>
+      </button>
+
+      <div class="output-group">
+        <div class="output-row">
+          <div class="output-block">
+            <div class="output-header">
+              <span>Representasi Biner</span>
+            </div>
+            <div class="output-content mono small" id="binaryOutput">
+              <span class="empty-state">Menunggu input...</span>
+            </div>
+          </div>
+        </div>
+        <div class="output-row">
+          <div class="output-block">
+            <div class="output-header">
+              <span>Ciphertext &mdash; Heksadesimal</span>
+              <button class="text-btn" onclick="copyCipher()">Salin</button>
+            </div>
+            <div class="output-content mono accent" id="cipherOutput">
+              <span class="empty-state">Menunggu input...</span>
+            </div>
+          </div>
+        </div>
+        <div class="meta-row">
+          <span class="meta-item" id="encTime"></span>
+          <button class="text-btn danger" onclick="clearAll()">Hapus Semua</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TENGAH: PROSES -->
+  <div class="process-column">
+    <div class="process-card">
+      <div class="process-title">Alur Enkripsi RC5</div>
+      <div class="process-steps" id="processSteps">
+        <div class="step" id="step0">
+          <div class="step-index">1</div>
+          <div class="step-info">
+            <div class="step-name">Plaintext ke Biner</div>
+            <div class="step-status" id="st0">Siap</div>
+          </div>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step" id="step1">
+          <div class="step-index">2</div>
+          <div class="step-info">
+            <div class="step-name">Ekspansi Kunci</div>
+            <div class="step-status" id="st1">Siap</div>
+          </div>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step" id="step2">
+          <div class="step-index">3</div>
+          <div class="step-info">
+            <div class="step-name">Operasi XOR</div>
+            <div class="step-status" id="st2">Siap</div>
+          </div>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step" id="step3">
+          <div class="step-index">4</div>
+          <div class="step-info">
+            <div class="step-name">Rotasi Bit</div>
+            <div class="step-status" id="st3">Siap</div>
+          </div>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step" id="step4">
+          <div class="step-index">5</div>
+          <div class="step-info">
+            <div class="step-name">Putaran RC5 &times; 12</div>
+            <div class="step-status" id="st4">Siap</div>
+          </div>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step" id="step5">
+          <div class="step-index">6</div>
+          <div class="step-info">
+            <div class="step-name">Output Ciphertext</div>
+            <div class="step-status" id="st5">Siap</div>
+          </div>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+      <div class="process-status" id="processStatus">Menunggu input</div>
+    </div>
+
+    <div class="about-card">
+      <div class="about-title">Tentang RC5</div>
+      <p class="about-text">
+        RC5 adalah algoritma block cipher simetris yang dirancang oleh
+        <strong>Ron Rivest</strong> pada tahun 1994. Keunggulannya terletak
+        pada rotasi bit yang bergantung pada data, sehingga kriptanalisis
+        jauh lebih sulit dibanding cipher rotasi tetap.
+      </p>
+      <div class="ops-list">
+        <div class="op-item">
+          <span class="op-symbol">XOR</span>
+          <span class="op-desc">Operasi eksklusif-OR bitwise antara kata data dan sub-kunci</span>
+        </div>
+        <div class="op-item">
+          <span class="op-symbol">ROTL</span>
+          <span class="op-desc">Rotasi bit siklik ke kiri, jumlahnya ditentukan oleh data</span>
+        </div>
+        <div class="op-item">
+          <span class="op-symbol">MOD</span>
+          <span class="op-desc">Penjumlahan modulo 2&#xB3;&#xB2; menjaga hasil dalam batas 32-bit</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KANAN: PENERIMA -->
+  <div class="panel" id="panelReceiver">
+    <div class="panel-header">
+      <div class="panel-label">
+        <span class="label-num">02</span>
+        <span class="label-text">Penerima</span>
+      </div>
+      <span class="panel-sub">Terima &amp; Dekripsi</span>
+    </div>
+
+    <div class="panel-body">
+      <div class="field">
+        <label for="cipherInput">Ciphertext Diterima</label>
+        <textarea id="cipherInput" placeholder="Ciphertext otomatis terisi setelah enkripsi..."></textarea>
+        <div class="field-hint">Format heksadesimal</div>
+      </div>
+
+      <div class="field">
+        <label for="decKey">Kunci Rahasia</label>
+        <div class="input-row">
+          <input type="password" id="decKey" placeholder="Masukkan kunci dekripsi..." autocomplete="off">
+          <button class="icon-btn" onclick="toggleKey('decKey',this)" data-show="Tampil" data-hide="Sembunyikan">Tampil</button>
+        </div>
+      </div>
+
+      <button class="btn-action secondary" id="btnDecrypt" onclick="decryptMessage()">
+        <span class="btn-label">Dekripsi Pesan</span>
+        <span class="btn-arrow">&#8601;</span>
+      </button>
+
+      <div class="output-group">
+        <div class="output-row">
+          <div class="output-block">
+            <div class="output-header">
+              <span>Pesan Berhasil Dipulihkan</span>
+            </div>
+            <div class="output-content mono recovered" id="decryptOutput">
+              <span class="empty-state">Menunggu dekripsi...</span>
+            </div>
+          </div>
+        </div>
+        <div class="output-row">
+          <div class="output-block">
+            <div class="output-header">
+              <span>Tampilan Biner</span>
+            </div>
+            <div class="output-content mono small" id="binaryViewer">
+              <span class="empty-state">Data biner tampil di sini...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="status-banner idle" id="statusBanner">
+          <div class="banner-dot"></div>
+          <span id="statusText">Menunggu transmisi</span>
+        </div>
+
+        <div class="wrong-key-alert hidden" id="wrongKeyWarn">
+          Dekripsi gagal &mdash; kunci salah atau ciphertext rusak.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container footer-inner">
+    <span class="footer-copy">RC5 Sistem Pesan Aman</span>
+    <span class="footer-note">Project Sistem Keamanan &mdash; Implementasi Algoritma RC5</span>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
